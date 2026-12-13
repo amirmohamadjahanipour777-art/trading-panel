@@ -1,10 +1,20 @@
-<!DOCTYPE html>
+اس زمان فعلی تهران<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <link rel="icon" type="image/png" href="./favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trading Co-Pilot Pro | پنل هوشمند فاندامنتال فارکس</title>
+  
+  <!-- تنظیمات موبایل و تبدیل به اپلیکیشن (PWA) -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Co-Pilot">
+  <meta name="theme-color" content="#0a0e17">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -927,6 +937,108 @@
     /* شمارش معکوس زنده و خودکار */
     function startAutoCountdown() {
       if (countdownInterval) clearInterval(countdownInterval);
+
+      function update() {
+        const now = new Date().getTime();
+        const diff = targetNewsDate.getTime() - now;
+
+        if (diff <= 0) {
+          document.getElementById('cdHours').textContent = "00";
+          document.getElementById('cdMinutes').textContent = "00";
+          document.getElementById('cdSeconds').textContent = "00";
+          document.getElementById('autoTimeBadge').textContent = "⚠️ لحظه انتشار خبر فرا رسید!";
+          document.getElementById('autoTimeBadge').style.background = "rgba(239, 68, 68, 0.3)";
+          document.getElementById('autoTimeBadge').style.color = "#f87171";
+          return;
+        }
+
+        const h = Math.floor((diff / (1000 * 60 * 60)));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById('cdHours').textContent = h < 10 ? '0' + h : h;
+        document.getElementById('cdMinutes').textContent = m < 10 ? '0' + m : m;
+        document.getElementById('cdSeconds').textContent = s < 10 ? '0' + s : s;
+      }
+
+      update();
+      countdownInterval = setInterval(update, 1000);
+    }
+
+    /* وضعیت زنده سشن‌های معاملاتی بر حسب زمان تهران */
+    function checkSessions() {
+      const now = new Date();
+      // تبدیل زمان محلی به دقیقه برای مقایسه راحت
+      const totalMinutes = now.getHours() * 60 + now.getMinutes();
+
+      // سشن‌ها به وقت ایران:
+      // سیدنی: 01:30 (90 min) تا 10:30 (630 min)
+      // توکیو: 03:30 (210 min) تا 12:30 (750 min)
+      // لندن: 11:30 (690 min) تا 20:00 (1200 min)
+      // نیویورک: 16:30 (990 min) تا 01:00 بامداد
+      // هم‌پوشانی طلایی لندن و نیویورک: 16:30 (990 min) تا 19:30 (1170 min)
+
+      const isSydney = totalMinutes >= 90 && totalMinutes <= 630;
+      const isTokyo = totalMinutes >= 210 && totalMinutes <= 750;
+      const isLondon = totalMinutes >= 690 && totalMinutes <= 1200;
+      const isNewYork = totalMinutes >= 990 || totalMinutes <= 60;
+      const isOverlap = totalMinutes >= 990 && totalMinutes <= 1170;
+
+      toggleBadge('sessSydney', isSydney);
+      toggleBadge('sessTokyo', isTokyo);
+      toggleBadge('sessLondon', isLondon);
+      toggleBadge('sessNewYork', isNewYork);
+
+      const overlapBadge = document.getElementById('sessOverlap');
+      if (isOverlap) {
+        overlapBadge.classList.add('overlap-active');
+        overlapBadge.innerHTML = "🔥 هم‌پوشانی فعال لندن/نیویورک (اوج نقدینگی طلا و ارزها)";
+      } else {
+        overlapBadge.classList.remove('overlap-active');
+        overlapBadge.innerHTML = "⚡ هم‌پوشانی لندن/نیویورک <small>۱۶:۳۰ تا ۱۹:۳۰</small>";
+      }
+    }
+
+    function toggleBadge(id, isActive) {
+      const el = document.getElementById(id);
+      if (isActive) el.classList.add('active');
+      else el.classList.remove('active');
+    }
+
+    /* محاسبه‌گر حجم ریسک پیش از خبر */
+    function calculateLot() {
+      const balance = parseFloat(document.getElementById('calcBalance').value) || 0;
+      const riskPercent = parseFloat(document.getElementById('calcRisk').value) || 0;
+      const slPips = parseFloat(document.getElementById('calcSL').value) || 1;
+      const pipValue = parseFloat(document.getElementById('calcPipVal').value) || 10;
+
+      const riskDollar = (balance * riskPercent) / 100;
+      const lotSize = riskDollar / (slPips * pipValue);
+
+      document.getElementById('calcResult').textContent = lotSize > 0 ? lotSize.toFixed(2) + " Lot" : "0.01 Lot";
+    }
+
+    // لود اولیه در هنگام بالا آمدن صفحه
+    window.addEventListener('DOMContentLoaded', () => {
+      switchAsset();
+      checkSessions();
+      setInterval(checkSessions, 60000); // چک کردن هر ۱ دقیقه
+      calculateLot();
+    });
+  </script>
+
+  <!-- فعال‌سازی سرویس ورکر برای تبدیل به اپلیکیشن موبایل (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('Service Worker فعال شد:', reg.scope))
+          .catch((err) => console.log('خطا در ثبت Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>
 
       function update() {
         const now = new Date().getTime();
