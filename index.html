@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل تصمیم‌گیری و تحلیل پیش از معامله فارکس</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #eab308;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif; }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            max-width: 1700px;
+            margin: 0 auto;
+            height: calc(100vh - 32px);
+        }
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-box {
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        h2, h3 { margin: 0 0 10px 0; color: var(--accent); }
+        .group {
+            background: #0b1329;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        select, input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #1e293b;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+        .q-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .q-item select { width: 90px; }
+        .btn-calc {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-calc:hover { background: #0369a1; }
+        .result-box {
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            display: none;
+        }
+        .status-pass { background: rgba(34, 197, 94, 0.2); border: 1px solid var(--success); color: var(--success); }
+        .status-fail { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: var(--danger); }
+        .status-warn { background: rgba(234, 179, 8, 0.2); border: 1px solid var(--warning); color: var(--warning); }
+        @media (max-width: 1024px) {
+            .container { grid-template-columns: 1fr; height: auto; }
+            .chart-box { height: 500px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- بخش چارت تریدینگ‌ویو -->
+    <div class="chart-box">
+        <div id="tradingview_widget" style="width: 100%; height: 100%;"></div>
+    </div>
+
+    <!-- پنل تصمیم‌گیری و چک‌لیست -->
+    <div class="panel-box">
+        <div>
+            <h2>چک‌لیست و تصمیم‌گیری ترید</h2>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 0;">سیستم کنترل احساسات و انطباق با پلن معاملاتی</p>
+        </div>
+
+        <div class="group">
+            <label>نماد معاملاتی (Symbol):</label>
+            <select id="symbolSelect" onchange="updateChart()">
+                <option value="FX:EURUSD">EUR/USD</option>
+                <option value="FX:GBPUSD">GBP/USD</option>
+                <option value="OANDA:XAUUSD">XAU/USD (Gold)</option>
+                <option value="FX:USDJPY">USD/JPY</option>
+                <option value="BITSTAMP:BTCUSD">BTC/USD</option>
+            </select>
+        </div>
+
+        <div class="group">
+            <label>چک‌لیست استراتژی معاملاتی:</label>
+            <div class="q-item">
+                <span>۱. جهت روند در تایم فریم بالاتر تأیید است؟</span>
+                <select class="check-item"><option value="1">بله</option><option value="0">خیر</option></select>
+            </div>
+            <div class="q-item">
+                <span>۲. آیا به سطح مهم حمایت/مقاومت رسیده‌ایم؟</span>
+                <select class="check-item"><option value="1">بله</option><option value="0">خیر</option></select>
+            </div>
+            <div class="q-item">
+                <span>۳. الگوی کندلی یا تأییدیه ورود صادر شده؟</span>
+                <select class="check-item"><option value="1">بله</option><option value="0">خیر</option></select>
+            </div>
+            <div class="q-item">
+                <span>۴. اخبار مهم پرریسک در ۱۵ دقیقه آینده نیست؟</span>
+                <select class="check-item"><option value="1">بله</option><option value="0">خیر</option></select>
+            </div>
+            <div class="q-item">
+                <span>۵. نسبت ریسک به ریوارد حداقل ۱:۲ است؟</span>
+                <select class="check-item"><option value="1">بله</option><option value="0">خیر</option></select>
+            </div>
+        </div>
+
+        <div class="group">
+            <label>کنترل روانشناسی و آمادگی فردی:</label>
+            <div class="q-item">
+                <span>وضعیت روحی در حالت انتقام/طمع نیست؟</span>
+                <select class="check-item"><option value="1">کاملاً آرام</option><option value="0">مضطرب/عصبی</option></select>
+            </div>
+            <div class="q-item">
+                <span>سقف ضرر روزانه پر نشده است؟</span>
+                <select class="check-item"><option value="1">خیر، مجاز</option><option value="0">بله، پر شده</option></select>
+            </div>
+        </div>
+
+        <button class="btn-calc" onclick="evaluateTrade()">ارزیابی نهایی معامله</button>
+
+        <div id="resultBox" class="result-box"></div>
+    </div>
+</div>
+
+<!-- اسکریپت تریدینگ‌ویو -->
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script type="text/javascript">
+    let widget;
+    function loadChart(symbol) {
+        document.getElementById('tradingview_widget').innerHTML = '';
+        widget = new TradingView.widget({
+            "autosize": true,
+            "symbol": symbol,
+            "interval": "15",
+            "timezone": "Asia/Tehran",
+            "theme": "dark",
+            "style": "1",
+            "locale": "en",
+            "enable_publishing": false,
+            "hide_side_toolbar": false,
+            "allow_symbol_change": true,
+            "container_id": "tradingview_widget"
+        });
+    }
+
+    function updateChart() {
+        const sym = document.getElementById('symbolSelect').value;
+        loadChart(sym);
+    }
+
+    function evaluateTrade() {
+        const selects = document.querySelectorAll('.check-item');
+        let total = selects.length;
+        let score = 0;
+
+        selects.forEach(s => {
+            score += parseInt(s.value);
+        });
+
+        const resBox = document.getElementById('resultBox');
+        resBox.style.display = 'block';
+
+        if (score === total) {
+            resBox.className = 'result-box status-pass';
+            resBox.innerHTML = `✅ معامله کاملاً مجاز است (امتیاز: ${score}/${total})<br><small style="font-size:12px; font-weight:normal;">تمام شروط استراتژی و روانی رعایت شده است. مدیریت سرمایه فراموش نشود.</small>`;
+        } else if (score >= total - 2) {
+            resBox.className = 'result-box status-warn';
+            resBox.innerHTML = `⚠️ معامله پرریسک / مشکوک (امتیاز: ${score}/${total})<br><small style="font-size:12px; font-weight:normal;">برخی فاکتورها تأیید نیستند. حجم را کاهش دهید یا منتظر تأییدیه بمانید.</small>`;
+        } else {
+            resBox.className = 'result-box status-fail';
+            resBox.innerHTML = `⛔ ورود به معامله اکیداً ممنوع! (امتیاز: ${score}/${total})<br><small style="font-size:12px; font-weight:normal;">شروط اولیه استراتژی یا وضعیت روانی نقض شده است. معامله نکنید.</small>`;
+        }
+    }
+
+    // لود اولیه چارت
+    loadChart("FX:EURUSD");
+</script>
+
+</body>
+</html>
