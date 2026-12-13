@@ -3,676 +3,774 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trading Co-Pilot | دستیار تحلیلی و پیش از معامله</title>
+  <title>Trading Co-Pilot | دستیار تحلیلی پیش از معامله</title>
   <style>
     :root {
-      --bg-main: #0b0e14;
-      --bg-card: #151a23;
-      --bg-card-hover: #1c2330;
-      --accent: #2962ff;
-      --accent-hover: #1e4bd8;
-      --text-main: #e1e7ec;
-      --text-muted: #8b98a5;
-      --border: #263242;
-      --success: #00c853;
-      --danger: #ff3d71;
-      --warning: #ffaa00;
+      --bg-base: #0b0f19;
+      --bg-card: #111827;
+      --bg-card-hover: #1f2937;
+      --border-color: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
+      --accent-purple: #8b5cf6;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Vazirmatn", Tahoma, sans-serif;
     }
 
     body {
-      background-color: var(--bg-main);
+      background-color: var(--bg-base);
       color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
+      padding: 12px;
       overflow-x: hidden;
     }
 
     header {
-      background-color: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
       gap: 12px;
     }
 
-    .brand h1 {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-title {
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: -0.5px;
       color: #fff;
     }
 
-    .badge {
-      font-size: 11px;
-      background: rgba(41, 98, 255, 0.15);
-      color: #64b5f6;
-      border: 1px solid rgba(41, 98, 255, 0.3);
-      padding: 3px 8px;
-      border-radius: 4px;
+    .brand-title span {
+      color: var(--accent-blue);
     }
 
-    .market-sessions {
+    .sessions-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      font-size: 12px;
-      direction: ltr;
+      flex-wrap: wrap;
     }
 
-    .session-pill {
-      padding: 4px 10px;
-      border-radius: 4px;
-      background: #11161f;
-      border: 1px solid var(--border);
+    .session-badge {
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .session-pill.active {
-      border-color: var(--success);
-      color: #fff;
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      direction: ltr;
     }
 
     .session-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--text-muted);
+      background: #475569;
     }
 
-    .session-pill.active .session-dot {
-      background: var(--success);
-      box-shadow: 0 0 6px var(--success);
+    .session-badge.active {
+      border-color: var(--accent-green);
+      color: #fff;
     }
 
-    .container {
+    .session-badge.active .session-dot {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .session-badge.weekend {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .session-badge.weekend .session-dot {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+
+    .master-selector-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid var(--accent-blue);
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    .master-selector-box label {
+      font-size: 12px;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .master-select {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .master-select option {
+      background: var(--bg-card);
+      color: #fff;
+    }
+
+    .layout-grid {
       display: grid;
-      grid-template-columns: 1fr 400px;
-      gap: 15px;
-      padding: 15px;
-      flex: 1;
+      grid-template-columns: 360px 1fr;
+      gap: 12px;
+      min-height: calc(100vh - 80px);
     }
 
-    @media (max-width: 1100px) {
-      .container {
+    @media (max-width: 1080px) {
+      .layout-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .panel-card {
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .main-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .panel-header {
-      padding: 12px 16px;
-      background: #121720;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .panel-header h2 {
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Chart & Widget Containers */
-    .chart-box {
-      height: 520px;
-      width: 100%;
-    }
-
-    .calendar-box {
-      height: 380px;
-      width: 100%;
-    }
-
-    /* News Radar & Countdown */
-    .radar-wrapper {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .countdown-banner {
-      background: linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(21, 26, 35, 0.6) 100%);
-      border: 1px solid rgba(255, 61, 113, 0.3);
-      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
       padding: 14px;
+    }
+
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      direction: ltr;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
     }
 
-    .countdown-timer {
-      font-family: monospace;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--danger);
-      letter-spacing: 1px;
-    }
-
-    .countdown-info {
-      text-align: right;
-      direction: rtl;
-    }
-
-    .countdown-info .title {
+    .card-title {
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
       color: #fff;
     }
 
-    .countdown-info .desc {
+    .card-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: var(--accent-blue);
+      direction: ltr;
+    }
+
+    /* News Countdown Box */
+    .radar-select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .timer-display {
+      text-align: center;
+      background: #090d16;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timer-digits {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-red);
+      letter-spacing: 2px;
+      font-family: monospace;
+      direction: ltr;
+    }
+
+    .timer-label {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
-    .news-selector-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .select-input, .time-input {
-      background: #0d1117;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      outline: none;
-      flex: 1;
-    }
-
-    .impact-matrix {
-      background: #0e121a;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .impact-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px dashed rgba(255,255,255,0.06);
-    }
-
-    .impact-row:last-child {
-      border-bottom: none;
-    }
-
-    .tag-bull {
-      color: var(--success);
-      font-weight: 600;
-    }
-
-    .tag-bear {
-      color: var(--danger);
-      font-weight: 600;
-    }
-
-    /* Checklist & Mental Filter */
-    .checklist-group {
-      padding: 14px;
+    .scenario-box {
+      font-size: 11.5px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+      line-height: 1.6;
     }
 
+    .scenario-row {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-right: 3px solid #64748b;
+    }
+
+    .scenario-row.bullish {
+      border-right-color: var(--accent-green);
+    }
+
+    .scenario-row.bearish {
+      border-right-color: var(--accent-red);
+    }
+
+    .scenario-row.impact {
+      border-right-color: var(--accent-gold);
+    }
+
+    /* Fundamental Cheatsheet */
+    .fundamental-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+
+    .fundamental-box b {
+      color: var(--accent-blue);
+    }
+
+    .tag-container {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      direction: ltr;
+    }
+
+    /* Position Size Calculator */
+    .calc-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .calc-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .calc-group label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .calc-group input {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: #fff;
+      font-size: 12px;
+      direction: ltr;
+      outline: none;
+    }
+
+    .calc-result {
+      background: #090d16;
+      border: 1px solid var(--accent-green);
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .calc-result-title {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .calc-result-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-green);
+      font-family: monospace;
+    }
+
+    /* Checklists */
     .check-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      background: #111621;
-      padding: 10px 12px;
+      gap: 8px;
+      font-size: 11.5px;
+      margin-bottom: 8px;
+      background: #0f172a;
+      padding: 8px 10px;
       border-radius: 6px;
-      border: 1px solid transparent;
       cursor: pointer;
-      user-select: none;
-      transition: all 0.2s;
-    }
-
-    .check-item:hover {
-      border-color: var(--border);
-      background: var(--bg-card-hover);
     }
 
     .check-item input[type="checkbox"] {
       margin-top: 3px;
-      accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .check-text {
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .check-text strong {
-      color: #fff;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .check-text span {
+    .check-desc {
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10px;
+      margin-top: 2px;
     }
 
-    /* Psychology Alert Box */
-    .psy-box {
-      margin: 10px 14px;
-      padding: 12px;
-      border-radius: 6px;
-      background: rgba(255, 170, 0, 0.08);
-      border: 1px solid rgba(255, 170, 0, 0.25);
-      font-size: 11px;
-      line-height: 1.6;
-      color: #ffca28;
-    }
-
-    /* Footer Note */
-    footer {
-      text-align: center;
-      padding: 10px;
-      font-size: 11px;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
+    /* Chart & Calendar */
+    .tv-container {
       background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 520px;
+    }
+
+    .calendar-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 380px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation / Session Tracker -->
+  <!-- Header -->
   <header>
-    <div class="brand">
-      <h1>Trading Co-Pilot</h1>
-      <span class="badge">Forex Decision Support</span>
+    <div class="header-right">
+      <div class="brand-title">Trading <span>Co-Pilot</span></div>
+      
+      <!-- Unified Master Currency Selector -->
+      <div class="master-selector-box">
+        <label for="masterSymbol">Asset / Pair:</label>
+        <select id="masterSymbol" class="master-select" onchange="changeMasterAsset()">
+          <option value="FX:EURUSD" selected>EUR/USD (Euro)</option>
+          <option value="OANDA:XAUUSD">XAU/USD (Gold)</option>
+          <option value="FX:GBPUSD">GBP/USD (Cable)</option>
+          <option value="FX:USDJPY">USD/JPY (Yen)</option>
+          <option value="TVC:USOIL">USOIL (WTI Crude)</option>
+          <option value="TVC:DXY">DXY (US Dollar Index)</option>
+        </select>
+      </div>
     </div>
 
-    <!-- Active Market Sessions -->
-    <div class="market-sessions" id="marketSessions">
-      <div class="session-pill" id="sess-tokyo"><span class="session-dot"></span> Tokyo</div>
-      <div class="session-pill" id="sess-london"><span class="session-dot"></span> London</div>
-      <div class="session-pill" id="sess-ny"><span class="session-dot"></span> New York</div>
-      <div class="session-pill" id="sess-overlap"><span class="session-dot"></span> London/NY Overlap</div>
+    <!-- Live Market Sessions -->
+    <div class="sessions-bar" id="sessionsBar">
+      <div class="session-badge" id="sydBadge"><span class="session-dot"></span> Sydney</div>
+      <div class="session-badge" id="tokBadge"><span class="session-dot"></span> Tokyo</div>
+      <div class="session-badge" id="lonBadge"><span class="session-dot"></span> London</div>
+      <div class="session-badge" id="nyBadge"><span class="session-dot"></span> New York</div>
+      <div class="session-badge" id="overlapBadge"><span class="session-dot"></span> Overlap</div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <div class="container">
+  <!-- Main Grid -->
+  <div class="layout-grid">
     
-    <!-- Left Column: Chart & TradingView Calendar -->
-    <div style="display: flex; flex-direction: column; gap: 15px;">
+    <!-- Left Column: Controls & Cheat-sheets -->
+    <div class="side-panel">
       
-      <!-- Live TradingView Chart -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2>نمودار زنده بازار (TradingView Live Chart)</h2>
+      <!-- News Radar & Countdown -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">رادار خبر و اثرگذاری لحظه‌ای</div>
+          <div class="card-badge">News Engine</div>
         </div>
-        <div class="chart-box" id="tradingview_chart_container">
-          <!-- TradingView Widget BEGIN -->
-          <div class="tradingview-widget-container" style="height:100%;width:100%">
-            <div id="tradingview_chart" style="height:100%;width:100%"></div>
-            <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-            <script type="text/javascript">
-              new TradingView.widget({
-                "autosize": true,
-                "symbol": "FX:EURUSD",
-                "interval": "15",
-                "timezone": "Asia/Tehran",
-                "theme": "dark",
-                "style": "1",
-                "locale": "en",
-                "toolbar_bg": "#151a23",
-                "enable_publishing": false,
-                "hide_side_toolbar": false,
-                "allow_symbol_change": true,
-                "container_id": "tradingview_chart"
-              });
-            </script>
-          </div>
-          <!-- TradingView Widget END -->
+
+        <select class="radar-select" id="newsSelect" onchange="updateNewsRadar()">
+          <option value="cpi">شاخص تورم آمریکا (CPI USD)</option>
+          <option value="nfp">گزارش اشتغال آمریکا (NFP & Unemployment)</option>
+          <option value="fomc">نشست تعیین نرخ بهره فدرال رزرو (FOMC Rate)</option>
+          <option value="retail">خرده‌فروشی آمریکا (Retail Sales)</option>
+          <option value="ecb">نشست نرخ بهره بانک مرکزی اروپا (ECB)</option>
+          <option value="gdp">تولید ناخالص داخلی (US Advance GDP)</option>
+        </select>
+
+        <div class="timer-display">
+          <div class="timer-digits" id="timerValue">02 : 18 : 45</div>
+          <div class="timer-label" id="timerStatus">فاصله تا انتشار شاخص رسمی بر اساس تقویم جهانی</div>
+        </div>
+
+        <div class="scenario-box" id="scenarioContent">
+          <!-- Dynamically filled by JS -->
         </div>
       </div>
 
-      <!-- Live TradingView Economic Calendar Widget -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2>تقویم زنده اقتصادی جهانی (Official TradingView Economic Calendar)</h2>
-          <span style="font-size: 11px; color: var(--text-muted);">به وقت تهران (بدون فیلتر)</span>
+      <!-- Fundamental Asset Cheatsheet (Linked to Master Symbol) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" id="assetCardTitle">کتابچه فاندامنتال: EUR/USD</div>
+          <div class="card-badge">PDF Wisdom</div>
         </div>
-        <div class="calendar-box">
-          <!-- TradingView Calendar BEGIN -->
-          <div class="tradingview-widget-container" style="height:100%;width:100%">
-            <iframe src="https://www.tradingview-widget.com/embed-widget/events/?locale=en#%7B%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22importanceFilter%22%3A%2201%2C1%22%2C%22countryFilter%22%3A%22us%2Ceu%2Cgb%2Cjp%2Cca%2Cau%22%7D" style="width: 100%; height: 100%; border: none;"></iframe>
+        <div class="fundamental-box" id="assetContent">
+          <!-- Dynamically filled based on Master Selector -->
+        </div>
+      </div>
+
+      <!-- Risk & Position Size Calculator -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ماشین‌حساب مدیریت سرمایه و حجم</div>
+          <div class="card-badge">Lot Calculator</div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-group">
+            <label>موجودی حساب ($):</label>
+            <input type="number" id="calcBalance" value="1000" oninput="calculateLot()">
           </div>
-          <!-- TradingView Calendar END -->
+          <div class="calc-group">
+            <label>درصد ریسک مجاز (%):</label>
+            <input type="number" id="calcRisk" value="1" step="0.5" oninput="calculateLot()">
+          </div>
         </div>
+        <div class="calc-row">
+          <div class="calc-group">
+            <label>فاصله استاپ‌لاس (Pip):</label>
+            <input type="number" id="calcStop" value="20" oninput="calculateLot()">
+          </div>
+          <div class="calc-group">
+            <label>ارزش هر پیپ (Pip Value $):</label>
+            <input type="number" id="calcPipVal" value="10" oninput="calculateLot()">
+          </div>
+        </div>
+        <div class="calc-result">
+          <div class="calc-result-title">حداکثر حجم مجاز معامله (Lot):</div>
+          <div class="calc-result-val" id="calcResult">0.05 Lot</div>
+        </div>
+      </div>
+
+      <!-- Psychology & Pre-Trade Checklist -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">فیلتر روانی و بدنی معامله‌گر</div>
+          <div class="card-badge">Stress Guard</div>
+        </div>
+        <label class="check-item">
+          <input type="checkbox">
+          <div>
+            <b>آرامش ضربان قلب و عدم انتقام‌گیری</b>
+            <div class="check-desc">اگر آخرین ترید استاپ خورده، دست به ماشه نزن (۳ نفس عمیق شکمی ۴-۷-۸).</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div>
+            <b>پذیرش کامل استاپ‌لاس قبل از ورود</b>
+            <div class="check-desc">خوردن استاپ هیچ اختلالی در روند زندگی و حس ارزشمندی من ایجاد نمی‌کند.</div>
+          </div>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <div>
+            <b>تأییدیه تایم فریم پایین (CHoCH / MSS)</b>
+            <div class="check-desc">برخورد قیمت به ناحیه HTF و ایجاد چرخش ساختار در تایم ۱ یا ۵ دقیقه.</div>
+          </div>
+        </label>
       </div>
 
     </div>
 
-    <!-- Right Column: News Radar, Countdown, and Verification Checklists -->
-    <div style="display: flex; flex-direction: column; gap: 15px;">
+    <!-- Right Column: Live TradingView Chart & Official Calendar -->
+    <div class="main-panel">
       
-      <!-- Event Countdown & Impact Matrix -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2>رادار خبر و شمارش معکوس نوسان (News Radar)</h2>
-        </div>
-        <div class="radar-wrapper">
-          
-          <div class="news-selector-row">
-            <select class="select-input" id="eventSelect" onchange="updateEventDetails()">
-              <option value="cpi">شاخص تورم آمریکا (CPI USD)</option>
-              <option value="nfp">گزارش اشتغال و بیکاری آمریکا (NFP)</option>
-              <option value="fomc">نشست نرخ بهره فدرال رزرو (FOMC / Rate Decision)</option>
-              <option value="ism">شاخص ساخت‌وساز ISM Manufacturing</option>
-              <option value="retail">خرده‌فروشی آمریکا (Retail Sales)</option>
-              <option value="oil">گزارش ذخایر نفت خام EIA (Crude Inventories)</option>
-              <option value="custom">تنظیم دستی زمان خبر امروز...</option>
-            </select>
-            <input type="time" class="time-input" id="customTime" style="display:none;" onchange="setCustomCountdown()">
-          </div>
-
-          <!-- Dynamic Countdown Banner -->
-          <div class="countdown-banner" id="countdownCard">
-            <div class="countdown-timer" id="timerDisplay">--:--:--</div>
-            <div class="countdown-info">
-              <div class="title" id="eventTitle">شاخص تورم آمریکا (CPI)</div>
-              <div class="desc" id="eventWarning">وضعیت: شمارش تا نوسان ماژور</div>
-            </div>
-          </div>
-
-          <!-- Impact Matrix from Fundamentals Handbook -->
-          <div class="impact-matrix" id="impactMatrix">
-            <div class="impact-row">
-              <span style="color: var(--text-muted);">ارزهای متأثر:</span>
-              <strong style="color: #fff;" id="matrixCurrencies">USD, EUR/USD, GBP/USD, XAU/USD (طلا)</strong>
-            </div>
-            <div class="impact-row">
-              <span style="color: var(--text-muted);">سناریوی بالا آمدن عدد:</span>
-              <span class="tag-bull" id="matrixBullish">تقویت دلار | ریزش طلا و یورو</span>
-            </div>
-            <div class="impact-row">
-              <span style="color: var(--text-muted);">سناریوی پایین آمدن عدد:</span>
-              <span class="tag-bear" id="matrixBearish">تضعیف دلار | جهش طلا و یورو</span>
-            </div>
-            <div class="impact-row">
-              <span style="color: var(--text-muted);">اثر خبر دوره قبل:</span>
-              <span style="color: #ffca28;" id="matrixPrevious">تحریک انتظارات تورمی و افزایش بازدهی اوراق</span>
-            </div>
-          </div>
-
-        </div>
+      <!-- Chart -->
+      <div class="tv-container" id="tvChartWrapper">
+        <!-- TradingView Widget dynamically inserted here -->
       </div>
 
-      <!-- Pre-Trade Psychological Readiness (Mental Check) -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2>فیلتر روانی و بدنی معامله‌گر (مدیریت استرس)</h2>
-          <span style="font-size: 11px; color: #ffaa00;">فایل مدیریت استرس</span>
-        </div>
-        <div class="psy-box">
-          <strong>قانون طلایی کتابچه:</strong> اگر استرس داری یا ضربان قلبت بالاست، سیستم عصبی اجازه تحلیل منطقی نمی‌دهد. ۳ نفس عمیق شکمی (دم ۴ ثانیه، حبس ۴ ثانیه، بازدم ۶ ثانیه) بکش.
-        </div>
-        <div class="checklist-group">
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>آرامش بدنی و عدم انتقام‌گیری</strong>
-              <span>آیا آرامش داری و این معامله برای جبران باخت قبلی نیست؟</span>
-            </div>
-          </label>
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>پذیرش کامل عدد حد ضرر (SL)</strong>
-              <span>اگر این معامله استاپ بخورد، ذره‌ای در زندگی و حالت اختلال ایجاد نمی‌شود؟</span>
-            </div>
-          </label>
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>تطابق با سشن جاری (Market Session)</strong>
-              <span>آیا در سشن نقدینگی اصلی همان جفت‌ارز هستی؟ (خارج از سشن ورود نکن)</span>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Technical & LTF Confirmation Checklist -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2>تأییدیه ورود تایم پایین (LTF Execution Checklist)</h2>
-        </div>
-        <div class="checklist-group">
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>برخورد به ناحیه تایم‌فریم بالا (HTF POI)</strong>
-              <span>قیمت به ناحیه اوردربلاک / نقدینگی ۴ ساعته یا ۱ ساعته رسیده است.</span>
-            </div>
-          </label>
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>تغییر ماهیت ساختار (CHoCH / BOS در تایم ۱ یا ۵ دقیقه)</strong>
-              <span>شکست ساختار با بدنه قوی کندل (نه فقط سایه) در تایم ورود ثبت شد.</span>
-            </div>
-          </label>
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>فاصله ایمن از زمان خبر قرمز</strong>
-              <span>حداقل ۳۰ دقیقه با انتشار رویداد با اهمیت بالا فاصله داریم.</span>
-            </div>
-          </label>
-          <label class="check-item">
-            <input type="checkbox">
-            <div class="check-text">
-              <strong>ریسک به ریوارد منطقی (حداقل ۱ به ۲)</strong>
-              <span>حد سود و حد ضرر منطقی در چارت ست شده است.</span>
-            </div>
-          </label>
-        </div>
+      <!-- Calendar -->
+      <div class="calendar-container" id="tvCalendarWrapper">
+        <!-- TradingView Calendar dynamically inserted here -->
       </div>
 
     </div>
 
   </div>
 
-  <footer>
-    Trading Decision Support Co-Pilot • طراحی اختصاصی بر اساس کتابچه‌های فاندامنتال، مدیریت استرس و ساختار اقتصاد
-  </footer>
+  <!-- TradingView Script -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 
-  <!-- Script for Session Tracker, Event DB, and Live Countdown -->
   <script>
-    // 1. Session Detection (Tehran Time / UTC)
-    function updateSessions() {
-      const now = new Date();
-      const utcHours = now.getUTCHours();
-
-      // Tokyo: 00:00 - 09:00 UTC
-      const tokyoActive = (utcHours >= 0 && utcHours < 9);
-      // London: 08:00 - 16:30 UTC
-      const londonActive = (utcHours >= 8 && utcHours < 17);
-      // New York: 13:00 - 21:00 UTC
-      const nyActive = (utcHours >= 13 && utcHours < 21);
-      // Overlap London/NY: 13:00 - 17:00 UTC
-      const overlapActive = (utcHours >= 13 && utcHours < 17);
-
-      document.getElementById('sess-tokyo').classList.toggle('active', tokyoActive);
-      document.getElementById('sess-london').classList.toggle('active', londonActive);
-      document.getElementById('sess-ny').classList.toggle('active', nyActive);
-      document.getElementById('sess-overlap').classList.toggle('active', overlapActive);
-    }
-    setInterval(updateSessions, 10000);
-    updateSessions();
-
-    // 2. Fundamental Event Database (from Books)
-    const eventDatabase = {
-      cpi: {
-        title: "شاخص تورم آمریکا (CPI USD)",
-        currencies: "USD, EUR/USD, GBP/USD, XAU/USD (طلا)",
-        bullish: "افزایش CPI > پیش‌بینی ➔ تقویت دلار | ریزش سنگین طلا و یورو",
-        bearish: "کاهش CPI < پیش‌بینی ➔ تضعیف دلار | جهش شدید طلا و جفت‌ارزها",
-        previous: "رشد ملایم تورم در دوره قبل؛ بازار انتظار کاهش شتاب نرخ بهره دارد.",
-        defaultHour: 17, defaultMinute: 0 // معمولاً ساعت ۱۶:۳۰ یا ۱۷:۰۰ ایران
+    // 1. Data Store from User's PDFs
+    const assetData = {
+      "FX:EURUSD": {
+        title: "کتابچه فاندامنتال: EUR/USD",
+        driver: "موتور محرک: اختلاف نرخ بهره فدرال رزرو و ECB + داده‌های صنعتی آلمان (PMI).",
+        rules: "• داده مثبت آمریکا = تضعیف یورو و ریزش جفت‌ارز.<br>• داده قوی حوزه یورو = رشد یورو.<br>• در سشن لندن و نیویورک بالاترین حجم نقدینگی و کمترین اسپرد را دارد.",
+        tags: ["High Liquidity", "ECB vs FED", "DXY Inverted"]
       },
-      nfp: {
-        title: "گزارش اشتغال بخش غیرکشاورزی (NFP USD)",
-        currencies: "USD, کلیه جفت‌ارزهای متصل به دلار، طلا، داوجونز",
-        bullish: "ایجاد شغل بیشتر از پیش‌بینی ➔ تقویت فوری دلار و ریزش طلا",
-        bearish: "ایجاد شغل کمتر یا نرخ بیکاری بالاتر ➔ تضعیف دلار و رالی طلا",
-        previous: "آمار اشتغال قبلی قوی بود و مانع از ریزش دلار شد.",
-        defaultHour: 17, defaultMinute: 0
+      "OANDA:XAUUSD": {
+        title: "کتابچه فاندامنتال: انس جهانی طلا (XAU/USD)",
+        driver: "موتور محرک: همبستگی معکوس با DXY و بازده اوراق قرضه آمریکا (US10Y) + تقاضای پناهگاه امن در بحران.",
+        rules: "• رشد تورم و کاهش بهره = سوخت موشک طلا.<br>• سیاست انقباضی و تقویت دلار = فشار فروش سنگین روی انس.<br>• توجه: در زمان تنش‌های ژئوپلیتیک و بحران‌های بانکی، طلا حتی با وجود دلار قوی هم می‌تواند صعودی شود.",
+        tags: ["Safe Haven", "US10Y Yields", "High Volatility"]
       },
-      fomc: {
-        title: "نشست نرخ بهره فدرال رزرو (FOMC Rate Decision)",
-        currencies: "تمام بازارهای مالی دنیا (Global Impact)",
-        bullish: "افزایش نرخ بهره یا لحن هاوکیش (سختگیرانه) ➔ صعود دلار و سقوط کامودیتی‌ها",
-        bearish: "کاهش نرخ بهره یا داویش ➔ سقوط دلار و رشد طلا و سهام",
-        previous: "توقف در افزایش نرخ در نشست گذشته برای بررسی وضعیت تورم.",
-        defaultHour: 21, defaultMinute: 30
+      "FX:GBPUSD": {
+        title: "کتابچه فاندامنتال: GBP/USD (کیبل)",
+        driver: "موتور محرک: تصمیمات بانک مرکزی انگلستان (BOE)، شاخص دستمزدها و تورم بریتانیا.",
+        rules: "• نوسان سریع‌تر و گسترده‌تر از EUR/USD.<br>• تله‌های نقدینگی در سشن آغازین لندن بسیار زیاد است؛ منتظر استاپ‌هانت کف/سقف آسیایی بمانید.",
+        tags: ["BOE Policy", "Fast Swings", "London Session"]
       },
-      ism: {
-        title: "شاخص مدیران خرید صنعتی (ISM Manufacturing)",
-        currencies: "USD, EUR/USD, نفت خام",
-        bullish: "عدد بالای ۵۰ ➔ رونق اقتصادی، تقویت دلار و افزایش تقاضای نفت",
-        bearish: "عدد زیر ۵۰ ➔ زنگ هشدار رکود اقتصادی، تضعیف ارزش دلار",
-        previous: "دوره گذشته حوالی ۴۹ اعلام شد که نشانه انقباض در بخش صنعتی بود.",
-        defaultHour: 18, defaultMinute: 30
+      "FX:USDJPY": {
+        title: "کتابچه فاندامنتال: USD/JPY (ین ژاپن)",
+        driver: "موتور محرک: سیاست‌های کنترل منحنی بازده (YCC) بانک ژاپن (BOJ) و تمایلات ریسک جهانی.",
+        rules: "• ارز به شدت امن در شرایط وحشت بازار (Risk-off).<br>• همبستگی شدیداً مستقیم با بازده اوراق قرضه ۱۰ ساله خزانه‌داری آمریکا.<br>• مراقب بیانیه‌های مداخله ارزی وزارت دارایی ژاپن باشید.",
+        tags: ["Risk Off", "BOJ Control", "Yield Correlation"]
       },
-      retail: {
-        title: "خرده‌فروشی آمریکا (Retail Sales)",
-        currencies: "USD, شاخص‌های سهام و طلا",
-        bullish: "رشد مصرف‌کننده ➔ نشان‌دهنده استحکام اقتصاد و تقویت دلار",
-        bearish: "کاهش فروش ➔ نگرانی از افت قدرت خرید و افت شاخص دلار",
-        previous: "رشد مختصر در هزینه‌های خانوار طی گزارش ماه گذشته.",
-        defaultHour: 17, defaultMinute: 0
+      "TVC:USOIL": {
+        title: "کتابچه فاندامنتال: نفت خام WTI (USOIL)",
+        driver: "موتور محرک: تصمیمات تولید اوپک‌پلاس (OPEC+)، موجودی ذخایر هفتگی نفت آمریکا (EIA) و تقاضای چین.",
+        rules: "• گزارش ذخایر هفتگی چهارشنبه‌ها عصر نوسان شارپ ایجاد می‌کند.<br>• رشد نفت مستقیماً دلار کانادا (CAD) را تقویت و جفت‌ارزهای وابسته به واردات انرژی را تضعیف می‌کند.",
+        tags: ["OPEC+", "EIA Inventory", "CAD Correlated"]
       },
-      oil: {
-        title: "گزارش ذخایر نفت خام آمریکا (EIA)",
-        currencies: "نفت برنت، نفت WTI، دلار کانادا (CAD)",
-        bullish: "کاهش ذخایر ➔ کمبود عرضه و افزایش قیمت نفت (تقویت CAD)",
-        bearish: "افزایش ذخایر ➔ مازاد عرضه و افت قیمت جهانی نفت",
-        previous: "کاهش ۲ میلیون بشکه‌ای در هفته گذشته که حامی قیمت نفت بود.",
-        defaultHour: 19, defaultMinute: 0
+      "TVC:DXY": {
+        title: "کتابچه فاندامنتال: شاخص دلار آمریکا (DXY)",
+        driver: "قطب‌نمای کل بازار فارکس؛ نشان‌دهنده برتری دلار در برابر سبدی از ۶ ارز معتبر جهانی (با بیش از ۵۷٪ سهم یورو).",
+        rules: "• صعود DXY = سقوط فلزات گرانبها، کریپتو و ارزهای رقیب.<br>• بدون بررسی سقف و کف‌های DXY هرگز روی جفت‌ارزهای ماژور خلاف روند دلار معامله نکنید.",
+        tags: ["Macro Compass", "Inverse to Gold", "FED Driver"]
       }
     };
 
-    let targetCountdownDate = new Date();
-
-    function updateEventDetails() {
-      const selected = document.getElementById('eventSelect').value;
-      const customInput = document.getElementById('customTime');
-
-      if (selected === 'custom') {
-        customInput.style.display = 'inline-block';
-        return;
-      } else {
-        customInput.style.display = 'none';
+    const newsData = {
+      cpi: {
+        currencies: "USD, EUR/USD, GBP/USD, XAU/USD (طلا)",
+        bullish: "افزایش CPI > پیش‌بینی ➔ تقویت دلار ➔ ریزش سنگین طلا و یورو",
+        bearish: "کاهش CPI < پیش‌بینی ➔ تضعیف دلار ➔ جهش شدید طلا و جفت‌ارزها",
+        prev: "رشد مداوم تورم در دوره‌های قبلی بازار را به سمت حفظ نرخ‌های بالاتر هدایت کرد."
+      },
+      nfp: {
+        currencies: "USD, XAU/USD, Dow Jones",
+        bullish: "افزایش ایجاد شغل (NFP) ➔ نشان‌دهنده استحکام اقتصاد ➔ جهش دلار و ریزش انس طلا",
+        bearish: "افت NFP و افزایش نرخ بیکاری ➔ احتمال کاهش بهره ➔ ریزش دلار و صعود طلا",
+        prev: "آمار قوی دوره قبل تمایلات را به نفع دلار نگه داشته است."
+      },
+      fomc: {
+        currencies: "تمامی جفت‌ارزهای فارکس، طلا، سهام جهانی",
+        bullish: "سیاست هاوکیش (Hawkish / افزایش یا حفظ طولانی بهره) ➔ پرواز دلار و آسفالت شدن طلا",
+        bearish: "سیاست داویش (Dovish / آغاز کاهش بهره و تسهیل پولی) ➔ افت دلار و رالی طلا و بورس‌ها",
+        prev: "تمرکز فدرال رزرو روی بازگرداندن تورم به تارگت ۲ درصدی است."
+      },
+      retail: {
+        currencies: "USD, EUR/USD, طلا",
+        bullish: "افزایش خرده‌فروشی ➔ تاب‌آوری مصرف‌کننده آمریکایی ➔ حمایت از دلار",
+        bearish: "کاهش مصرف ➔ نشانه‌های رکود اقتصادی ➔ ضعف دلار",
+        prev: "تاب‌آوری مصرف‌کننده تاکنون مانع از رکود رسمی در آمریکا شده است."
+      },
+      ecb: {
+        currencies: "EUR/USD, EUR/GBP, EUR/JPY",
+        bullish: "افزایش نرخ بهره حوزه یورو یا مواضع سخت‌گیرانه ➔ صعود مقتدرانه جفت‌های یورویی",
+        bearish: "توقف افزایش یا کاهش نرخ بهره توسط لاگارد ➔ ریزش سنگین EUR/USD",
+        prev: "کندی رشد اقتصادی آلمان دست بانک مرکزی اروپا را برای تهاجم بیشتر بسته است."
+      },
+      gdp: {
+        currencies: "USD, شاخص‌های سهام و طلا",
+        bullish: "رشد GDP فراتر از انتظار ➔ رشد دلار و کاهش احتمال افت بهره",
+        bearish: "افت GDP به زیر مرزهای پیش‌بینی ➔ زنگ خطر رکود و تضعیف دلار",
+        prev: "اقتصاد در دوره گذشته بالاتر از روند بلندمدت رشد داشته است."
       }
+    };
 
-      const data = eventDatabase[selected];
-      document.getElementById('eventTitle').innerText = data.title;
-      document.getElementById('matrixCurrencies').innerText = data.currencies;
-      document.getElementById('matrixBullish').innerText = data.bullish;
-      document.getElementById('matrixBearish').innerText = data.bearish;
-      document.getElementById('matrixPrevious').innerText = data.previous;
+    // 2. Load Chart Function
+    let currentSymbol = "FX:EURUSD";
 
-      // Set target time today
+    function loadTradingViewChart(symbol) {
+      document.getElementById("tvChartWrapper").innerHTML = `<div id="tradingview_chart_container" style="height: 100%; width: 100%;"></div>`;
+      new TradingView.widget({
+        "autosize": true,
+        "symbol": symbol,
+        "interval": "15",
+        "timezone": "Asia/Tehran",
+        "theme": "dark",
+        "style": "1",
+        "locale": "en",
+        "toolbar_bg": "#111827",
+        "enable_publishing": false,
+        "allow_symbol_change": true,
+        "container_id": "tradingview_chart_container",
+        "hide_side_toolbar": false,
+        "studies": [
+          "MASimple@tv-basicstudies",
+          "RSI@tv-basicstudies"
+        ]
+      });
+    }
+
+    // 3. Load Calendar Function
+    function loadTradingViewCalendar() {
+      const container = document.getElementById("tvCalendarWrapper");
+      container.innerHTML = `
+        <iframe src="https://www.tradingview-widget.com/embed-widget/events/?locale=en#%7B%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Afalse%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22importanceFilter%22%3A%22-1%2C0%2C1%22%2C%22currencyFilter%22%3A%22USD%2CEUR%2CGBP%2CJPY%2CCAD%2CAUD%2CCHF%22%7D" 
+        style="width: 100%; height: 100%; border: none;"></iframe>
+      `;
+    }
+
+    // 4. Master Selector Handler
+    function changeMasterAsset() {
+      const sel = document.getElementById("masterSymbol").value;
+      currentSymbol = sel;
+      loadTradingViewChart(sel);
+
+      // Update Cheatsheet card
+      const data = assetData[sel];
+      if (data) {
+        document.getElementById("assetCardTitle").innerText = data.title;
+        let tagsHtml = data.tags.map(t => `<span class="tag">${t}</span>`).join("");
+        document.getElementById("assetContent").innerHTML = `
+          <div><b>${data.driver}</b></div>
+          <div style="margin-top:6px;">${data.rules}</div>
+          <div class="tag-container">${tagsHtml}</div>
+        `;
+      }
+    }
+
+    // 5. News Radar Handler
+    function updateNewsRadar() {
+      const selected = document.getElementById("newsSelect").value;
+      const data = newsData[selected];
+      if (!data) return;
+
+      document.getElementById("scenarioContent").innerHTML = `
+        <div class="scenario-row">
+          <b>ارزهای تحت‌تأثیر:</b> ${data.currencies}
+        </div>
+        <div class="scenario-row bullish">
+          <b>سناریوی صعودی:</b> ${data.bullish}
+        </div>
+        <div class="scenario-row bearish">
+          <b>سناریوی نزولی:</b> ${data.bearish}
+        </div>
+        <div class="scenario-row impact">
+          <b>اثر دوره قبل:</b> ${data.prev}
+        </div>
+      `;
+    }
+
+    // 6. Position Size Calculator
+    function calculateLot() {
+      const balance = parseFloat(document.getElementById("calcBalance").value) || 0;
+      const riskPercent = parseFloat(document.getElementById("calcRisk").value) || 0;
+      const stopPips = parseFloat(document.getElementById("calcStop").value) || 1;
+      const pipValue = parseFloat(document.getElementById("calcPipVal").value) || 10;
+
+      const riskAmount = balance * (riskPercent / 100);
+      const lotSize = riskAmount / (stopPips * pipValue);
+      document.getElementById("calcResult").innerText = (lotSize > 0 ? lotSize.toFixed(2) : "0.00") + " Lot";
+    }
+
+    // 7. Sessions Engine & Weekend Detector
+    function updateSessions() {
       const now = new Date();
-      targetCountdownDate = new Date();
-      targetCountdownDate.setHours(data.defaultHour, data.defaultMinute, 0, 0);
+      const utcDay = now.getUTCDay(); // 0 is Sunday, 6 is Saturday
+      const utcHour = now.getUTCHours();
+      const utcMinute = now.getUTCMinutes();
+      const utcTime = utcHour + utcMinute / 60;
 
-      // If time has passed today, set for tomorrow
-      if (targetCountdownDate.getTime() <= now.getTime()) {
-        targetCountdownDate.setDate(targetCountdownDate.getDate() + 1);
-      }
-    }
+      const syd = document.getElementById("sydBadge");
+      const tok = document.getElementById("tokBadge");
+      const lon = document.getElementById("lonBadge");
+      const ny = document.getElementById("nyBadge");
+      const over = document.getElementById("overlapBadge");
 
-    function setCustomCountdown() {
-      const val = document.getElementById('customTime').value;
-      if (!val) return;
-      const [h, m] = val.split(':');
-      targetCountdownDate = new Date();
-      targetCountdownDate.setHours(parseInt(h), parseInt(m), 0, 0);
-      document.getElementById('eventTitle').innerText = "رویداد انتخابی امروز (" + val + ")";
-    }
+      // Reset
+      [syd, tok, lon, ny, over].forEach(b => {
+        b.className = "session-badge";
+      });
 
-    // Live Countdown Interval
-    function runCountdown() {
-      const now = new Date().getTime();
-      const diff = targetCountdownDate.getTime() - now;
-
-      if (diff <= 0) {
-        document.getElementById('timerDisplay').innerText = "00:00:00";
-        document.getElementById('eventWarning').innerText = "⚠️ زمان انتشار خبر فرا رسید! نوسان بالا";
-        document.getElementById('eventWarning').style.color = "var(--danger)";
+      // Weekend Check (Saturday or Sunday)
+      if (utcDay === 6 || utcDay === 0) {
+        over.className = "session-badge weekend";
+        over.innerHTML = `<span class="session-dot"></span> Market Closed (Weekend)`;
         return;
       }
 
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      const fH = String(hours).padStart(2, '0');
-      const fM = String(minutes).padStart(2, '0');
-      const fS = String(seconds).padStart(2, '0');
-
-      document.getElementById('timerDisplay').innerText = `${fH}:${fM}:${fS}`;
-
-      if (diff < 15 * 60 * 1000) {
-        document.getElementById('eventWarning').innerText = "⛔ ورود ممنوع: کمتر از ۱۵ دقیقه تا خبر!";
-        document.getElementById('eventWarning').style.color = "var(--danger)";
-      } else if (diff < 60 * 60 * 1000) {
-        document.getElementById('eventWarning').innerText = "⚠️ توجه: کمتر از ۱ ساعت تا خبر؛ محتاط باشید.";
-        document.getElementById('eventWarning').style.color = "var(--warning)";
-      } else {
-        document.getElementById('eventWarning').innerText = "وضعیت عادی: آماده‌سازی تحلیل پیش از ورود";
-        document.getElementById('eventWarning').style.color = "var(--text-muted)";
-      }
+      // Sydney: 21:00 - 06:00 UTC
+      if (utcTime >= 21 || utcTime < 6) syd.classList.add("active");
+      // Tokyo: 00:00 - 09:00 UTC
+      if (utcTime >= 0 && utcTime < 9) tok.classList.add("active");
+      // London: 07:00 - 16:00 UTC
+      if (utcTime >= 7 && utcTime < 16) lon.classList.add("active");
+      // New York: 12:00 - 21:00 UTC
+      if (utcTime >= 12 && utcTime < 21) ny.classList.add("active");
+      // Overlap London / NY: 12:00 - 16:00 UTC
+      if (utcTime >= 12 && utcTime < 16) over.classList.add("active");
     }
 
-    setInterval(runCountdown, 1000);
-    updateEventDetails();
+    // 8. Dynamic Countdown Timer Simulation
+    let totalSeconds = 2 * 3600 + 18 * 60 + 45;
+    function runTimer() {
+      if (totalSeconds > 0) {
+        totalSeconds--;
+      } else {
+        totalSeconds = 4 * 3600; // Reset loop
+      }
+      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById("timerValue").innerText = `${h} : ${m} : ${s}`;
+    }
+
+    // Initialize All
+    window.onload = function() {
+      changeMasterAsset();
+      updateNewsRadar();
+      calculateLot();
+      loadTradingViewCalendar();
+      updateSessions();
+      setInterval(updateSessions, 30000);
+      setInterval(runTimer, 1000);
+    };
   </script>
 </body>
 </html>
